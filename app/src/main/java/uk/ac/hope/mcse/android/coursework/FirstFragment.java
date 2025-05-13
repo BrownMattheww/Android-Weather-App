@@ -11,13 +11,12 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import uk.ac.hope.mcse.android.coursework.databinding.FragmentFirstBinding;
 
-/**
- *
- */
+
 public class FirstFragment extends Fragment {
 
     private FragmentFirstBinding binding;
 
+    //Creates UI
     @Override
     public View onCreateView(
             @NonNull LayoutInflater inflater, ViewGroup container,
@@ -29,15 +28,18 @@ public class FirstFragment extends Fragment {
 
     }
 
+    //Setting up UI logic
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        binding.buttonFirst.setOnClickListener(v ->
+        //Navigating to second fragment on button click
+        binding.btnSearch.setOnClickListener(v ->
                 NavHostFragment.findNavController(FirstFragment.this)
                         .navigate(R.id.action_FirstFragment_to_SecondFragment)
         );
     }
 
+    //Destroy UI when closed
     @Override
     public void onDestroyView() {
         super.onDestroyView();
