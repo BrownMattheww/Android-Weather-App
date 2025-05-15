@@ -10,7 +10,6 @@ public interface WeatherService {
     Call<WeatherResponse> getWeatherByCoordinates(
             @Query("lat") double lat,
             @Query("lon") double lon,
-            @Query("exclude") String exclude,
             @Query("units") String units,
             @Query("appid") String apiKey
     );

@@ -12,25 +12,26 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
+import com.google.gson.Gson;
+
 import java.io.IOException;
 import java.util.List;
-import java.util.Objects;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import retrofit2.Retrofit;
 import uk.ac.hope.mcse.android.coursework.databinding.FragmentSecondBinding;
 
 public class SecondFragment extends Fragment {
 
     private FragmentSecondBinding binding;
-    private String apiKey = "6576a76e17353962d0aaea9389301ca1";
 
     @Override
     public View onCreateView(
             @NonNull LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState
+
     ) {
         binding = FragmentSecondBinding.inflate(inflater, container, false);
         return binding.getRoot();
@@ -57,6 +58,8 @@ public class SecondFragment extends Fragment {
                 double latitude = address.getLatitude();
                 double longitude = address.getLongitude();
 
+                fetchWeatherData(latitude,longitude);
+
                 Log.d("Geocoder", "Lat: " + latitude + ", Lon: " + longitude);
 
             } else {
@@ -69,32 +72,43 @@ public class SecondFragment extends Fragment {
 
     private void fetchWeatherData(double latitude, double longitude) {
         WeatherService service = ApiClient.getClient().create(WeatherService.class);
+        String apiKey = "6576a76e17353962d0aaea9389301ca1";
         Call<WeatherResponse> call = service.getWeatherByCoordinates(
                 latitude,
                 longitude,
-                "minutely,hourly",
-                "imperial",
-                "6576a76e17353962d0aaea9389301ca1"
+                "metric",
+                apiKey
         );
 
         call.enqueue(new Callback<WeatherResponse>() {
             @Override
-            public void onResponse(Call<WeatherResponse> call, Response<WeatherResponse> response) {
-                if (response.isSuccessful() && response.body() != null){
+            public void onResponse(@NonNull Call<WeatherResponse> call, Response<WeatherResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
                     WeatherResponse weather = response.body();
-                    float temp = weather.current.temp;
-                    int humidity = weather.current.humidity;
-                    float windSpeed = weather.current.wind_speed;
-                    float uv = weather.current.uvi;
 
+                    String city = weather.name;
+                    float temp = weather.main.temp;
+                    int humidity = weather.main.humidity;
+                    float windSpeed = weather.wind.speed;
+                    String description = weather.weather != null && !weather.weather.isEmpty()
+                            ? weather.weather.get(0).description
+                            : "N/A";
+                    int visibility = weather.visibility;
+
+                    Log.d("API", "City: " + city);
+                    Log.d("API", "Temp: " + temp + "°");
+                    Log.d("API", "Condition: " + description);
+                    Log.d("API", "Wind: " + windSpeed + " m/s");
+                    Log.d("API", "Humidity: " + humidity + "%");
+                    Log.d("API", "Visibility: " + visibility + " m");
                 } else {
                     Log.e("API", "Response failed: " + response.message());
                 }
             }
 
             @Override
-            public void onFailure(Call<WeatherResponse> call, Throwable t) {
-
+            public void onFailure(@NonNull Call<WeatherResponse> call, Throwable t) {
+                Log.e("API", "Call failed: " + t.getMessage());
             }
         });
     }
