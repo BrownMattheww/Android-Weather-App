@@ -29,14 +29,19 @@ public class FirstFragment extends Fragment {
     }
 
     //Setting up UI logic
+    @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        //Navigating to second fragment on button click
-        binding.btnSearch.setOnClickListener(v ->
-                NavHostFragment.findNavController(FirstFragment.this)
-                        .navigate(R.id.action_FirstFragment_to_SecondFragment)
-        );
+        binding.btnSearch.setOnClickListener(v -> {
+            String cityName = binding.etCityInput.getText().toString().trim();
+
+            Bundle bundle = new Bundle();
+            bundle.putString("city", cityName);
+
+            NavHostFragment.findNavController(FirstFragment.this)
+                    .navigate(R.id.action_FirstFragment_to_SecondFragment, bundle);
+        });
     }
 
     //Destroy UI when closed
