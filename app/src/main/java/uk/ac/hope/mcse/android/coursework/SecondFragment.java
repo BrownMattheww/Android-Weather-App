@@ -1,5 +1,6 @@
 package uk.ac.hope.mcse.android.coursework;
 
+import android.annotation.SuppressLint;
 import android.location.Address;
 import android.location.Geocoder;
 import android.os.Bundle;
@@ -12,11 +13,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
-import com.google.gson.Gson;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -31,7 +30,6 @@ public class SecondFragment extends Fragment {
     public View onCreateView(
             @NonNull LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState
-
     ) {
         binding = FragmentSecondBinding.inflate(inflater, container, false);
         return binding.getRoot();
@@ -43,13 +41,11 @@ public class SecondFragment extends Fragment {
 
         String cityName = "Unknown";
         if (getArguments() != null) {
-            cityName = getArguments().getString("city", "unknown");
+            cityName = getArguments().getString("city", "Unknown");
         }
 
-        TextView cityTextView = view.findViewById(R.id.tv_city);
-        cityTextView.setText(cityName);
+        binding.tvCity.setText(cityName);
 
-        //Geocoder - gets latitude and longitude for API weather call.
         Geocoder geocoder = new Geocoder(requireContext());
         try {
             List<Address> addresses = geocoder.getFromLocationName(cityName, 1);
@@ -58,9 +54,7 @@ public class SecondFragment extends Fragment {
                 double latitude = address.getLatitude();
                 double longitude = address.getLongitude();
 
-                fetchWeatherData(latitude,longitude);
-
-                Log.d("Geocoder", "Lat: " + latitude + ", Lon: " + longitude);
+                fetchWeatherData(latitude, longitude);
 
             } else {
                 Log.e("Geocoder", "No address found");
@@ -70,6 +64,7 @@ public class SecondFragment extends Fragment {
         }
     }
 
+    //API Call
     private void fetchWeatherData(double latitude, double longitude) {
         WeatherService service = ApiClient.getClient().create(WeatherService.class);
         String apiKey = "6576a76e17353962d0aaea9389301ca1";
@@ -80,7 +75,9 @@ public class SecondFragment extends Fragment {
                 apiKey
         );
 
+        //Fetch details from API and Set and Log Variables
         call.enqueue(new Callback<WeatherResponse>() {
+            @SuppressLint({"SetTextI18n", "DefaultLocale"})
             @Override
             public void onResponse(@NonNull Call<WeatherResponse> call, Response<WeatherResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
@@ -95,17 +92,19 @@ public class SecondFragment extends Fragment {
                             : "N/A";
                     int visibility = weather.visibility;
 
-                    Log.d("API", "City: " + city);
-                    Log.d("API", "Temp: " + temp + "°");
-                    Log.d("API", "Condition: " + description);
-                    Log.d("API", "Wind: " + windSpeed + " m/s");
-                    Log.d("API", "Humidity: " + humidity + "%");
-                    Log.d("API", "Visibility: " + visibility + " m");
+                    binding.tvCity.setText(city);
+                    binding.tvTemperature.setText(String.format("%.1f°C", temp));
+                    binding.tvDescription.setText(description);
+                    binding.tvHumidity.setText("Humidity\n" + humidity + "%");
+                    binding.tvWind.setText("Wind\n" + windSpeed + " m/s");
+                    binding.tvVisibility.setText("Visibility\n" + visibility + " m");
+
                 } else {
                     Log.e("API", "Response failed: " + response.message());
                 }
             }
 
+            //Check if API call Worked
             @Override
             public void onFailure(@NonNull Call<WeatherResponse> call, Throwable t) {
                 Log.e("API", "Call failed: " + t.getMessage());
