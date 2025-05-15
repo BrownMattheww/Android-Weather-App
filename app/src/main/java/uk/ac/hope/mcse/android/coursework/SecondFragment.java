@@ -99,6 +99,8 @@ public class SecondFragment extends Fragment {
                     binding.tvWind.setText("Wind\n" + windSpeed + " m/s");
                     binding.tvVisibility.setText("Visibility\n" + visibility + " m");
 
+                    updateBackground(description);
+
                 } else {
                     Log.e("API", "Response failed: " + response.message());
                 }
@@ -110,6 +112,23 @@ public class SecondFragment extends Fragment {
                 Log.e("API", "Call failed: " + t.getMessage());
             }
         });
+    }
+
+    private void updateBackground(String weatherDescription){
+        String desc = weatherDescription.toLowerCase();
+
+        if (desc.contains("rain")) {
+            binding.getRoot().setBackgroundResource(R.drawable.rainy_background);
+            binding.ivWeatherIcon.setImageResource(R.drawable.rainy);
+        }
+        if (desc.contains("clear")) {
+            binding.getRoot().setBackgroundResource(R.drawable.sunny_background);
+            binding.ivWeatherIcon.setImageResource(R.drawable.sunny);
+        }
+        if (desc.contains("cloud")) {
+            binding.getRoot().setBackgroundResource(R.drawable.cloudy_background);
+            binding.ivWeatherIcon.setImageResource(R.drawable.cloudy);
+        }
     }
 
     @Override
