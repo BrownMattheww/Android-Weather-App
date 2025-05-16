@@ -4,14 +4,14 @@
     android:orientation="vertical"
     android:padding="24dp"
     android:gravity="center"
-    android:background="#FF45">
+    android:background="@drawable/earth_ios_11_iphone_8_iphone_x_stock_4k">
 
     <EditText
         android:id="@+id/et_city_input"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Enter city name"
-        android:textColor="@android:color/white"
+        android:textColor="@android:color/black"
         android:textColorHint="#AAAAAA"
         android:background="@android:drawable/editbox_background" />
 
@@ -20,5 +20,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Check Weather"
+        android:backgroundTint="@color/black"
         android:layout_marginTop="16dp" />
 </LinearLayout>
